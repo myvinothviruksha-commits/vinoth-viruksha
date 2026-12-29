@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vinoth Viruksha | Community Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            space: '#050814',
+          },
+          boxShadow: {
+            'glow-cyan': '0 0 28px -6px rgba(34, 211, 238, 0.35)',
+            'glow-green': '0 0 24px -4px rgba(16, 185, 129, 0.45)',
+            'glow-red': '0 0 24px -4px rgba(244, 63, 94, 0.45)',
+            'glow-amber': '0 0 24px -4px rgba(245, 158, 11, 0.45)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #050814;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
+      background-attachment: fixed;
+      color: #f8fafc;
+    }
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- Top Header: Brand, Live Clock/Date & Refresh Button -->
+    <header class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3.5">
+          <div class="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-indigo-500/25 border border-cyan-400/40 flex items-center justify-center shadow-glow-cyan shrink-0">
+            <i data-lucide="building-2" class="w-6 h-6 sm:w-7 sm:h-7 text-cyan-300"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                Vinoth Viruksha
+              </h1>
+              <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                Connecting...
+              </span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-300 mt-0.5">
+              Smart Apartment Community Dashboard
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Clock + Refresh Controls -->
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t border-white/10 md:border-t-0">
+          <div class="glass-card rounded-2xl px-4 py-2.5 flex items-center gap-3">
+            <i data-lucide="clock" class="w-5 h-5 text-cyan-300 shrink-0"></i>
+            <div>
+              <div id="live-time" class="font-display text-lg sm:text-xl font-bold text-white leading-tight tracking-wide">
+                --:--:--
+              </div>
+              <div id="live-date" class="text-xs sm:text-sm text-slate-300 font-medium">
+                Loading date...
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="refresh-btn"
+            type="button"
+            onclick="loadCommunityData(true)"
+            class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-2xl bg-cyan-500 hover:bg-cyan-400 active:scale-[0.98] text-slate-950 font-bold text-base transition-all shadow-glow-cyan focus:outline-none focus:ring-2 focus:ring-cyan-300 focus:ring-offset-2 focus:ring-offset-slate-950 cursor-pointer"
+            aria-label="Refresh Community Data"
+          >
+            <i id="refresh-icon" data-lucide="refresh-cw" class="w-5 h-5"></i>
+            <span>Refresh Data</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Prominent Welcome Banner (Cell A2: Greeting) -->
+    <section aria-labelledby="greeting-heading" class="relative overflow-hidden glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl border-cyan-400/25">
+      <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none"></div>
+      <div class="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+        <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-indigo-500/30 to-cyan-400/30 border border-white/20 flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-7 h-7 text-cyan-200"></i>
+        </div>
+        <div class="space-y-1.5">
+          <span id="greeting-heading" class="inline-block text-xs sm:text-sm font-bold uppercase tracking-widest text-cyan-300">
+            Community Welcome
+          </span>
+          <p id="greeting-text" class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-snug">
+            Loading community greeting...
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hall Status & Last Synced Row (Cell C2: Hall_Status) -->
+    <section aria-labelledby="hall-status-heading">
+      <div id="hall-status-card" class="glass-panel rounded-3xl p-6 sm:p-7 transition-all duration-300">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-4">
+            <div id="hall-icon-wrap" class="h-14 w-14 rounded-2xl flex items-center justify-center border shrink-0 bg-slate-800/80 border-white/15">
+              <i id="hall-icon" data-lucide="calendar-check" class="w-7 h-7 text-slate-200"></i>
+            </div>
+            <div>
+              <h2 id="hall-status-heading" class="text-sm sm:text-base font-semibold uppercase tracking-wider text-slate-300">
+                Community Party Hall Status
+              </h2>
+              <p id="hall-status-text" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+                Checking status...
+              </p>
+            </div>
+          </div>
+
+          <div id="hall-indicator-pill" class="inline-flex items-center gap-3 self-start sm:self-center px-5 py-3 rounded-2xl border bg-slate-900/70 border-white/15">
+            <span class="relative flex h-4 w-4">
+              <span id="hall-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-slate-400"></span>
+              <span id="hall-dot" class="relative inline-flex rounded-full h-4 w-4 bg-slate-400"></span>
+            </span>
+            <span id="hall-badge-label" class="text-base sm:text-lg font-bold tracking-wide text-white">
+              Status
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Grid: Headlines & Emergency Contacts -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+
+      <!-- Headlines / Announcements (Column B) -->
+      <section aria-labelledby="headlines-heading" class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-7 flex flex-col">
+        <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-white/10">
+          <div class="flex items-center gap-3">
+            <div class="h-11 w-11 rounded-xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center">
+              <i data-lucide="megaphone" class="w-6 h-6 text-amber-300"></i>
+            </div>
+            <div>
+              <h2 id="headlines-heading" class="font-display text-xl sm:text-2xl font-bold text-white">
+                Community Headlines
+              </h2>
+              <p class="text-sm text-slate-300">Important notices &amp; updates</p>
+            </div>
+          </div>
+          <span id="headlines-count" class="px-3 py-1 rounded-full text-sm font-bold bg-white/10 text-slate-200 border border-white/15">
+            0
+          </span>
+        </div>
+
+        <ul id="headlines-list" class="space-y-3.5 flex-1">
+          <!-- Dynamically populated -->
+        </ul>
+      </section>
+
+      <!-- Emergency Contacts (Column D) -->
+      <section aria-labelledby="contacts-heading" class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-7 flex flex-col">
+        <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-white/10">
+          <div class="flex items-center gap-3">
+            <div class="h-11 w-11 rounded-xl bg-rose-500/20 border border-rose-400/35 flex items-center justify-center">
+              <i data-lucide="phone-call" class="w-6 h-6 text-rose-300"></i>
+            </div>
+            <div>
+              <h2 id="contacts-heading" class="font-display text-xl sm:text-2xl font-bold text-white">
+                Emergency Contacts
+              </h2>
+              <p class="text-sm text-slate-300">Tap Call Now for instant help</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="contacts-list" class="space-y-3.5 flex-1">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+    </div>
+
+    <!-- Future-Ready Section: Community Social Hub -->
+    <section aria-labelledby="social-hub-heading" class="glass-panel rounded-3xl p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="h-11 w-11 rounded-xl bg-indigo-500/20 border border-indigo-400/35 flex items-center justify-center">
+            <i data-lucide="globe" class="w-6 h-6 text-indigo-300"></i>
+          </div>
+          <div>
+            <h2 id="social-hub-heading" class="font-display text-xl sm:text-2xl font-bold text-white">
+              Community Social Hub
+            </h2>
+            <p class="text-sm sm:text-base text-slate-300">
+              Event galleries, live streams &amp; resident updates
+            </p>
+          </div>
+        </div>
+        <span class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+          <i data-lucide="rocket" class="w-4 h-4"></i>
+          Future Ready
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- YouTube -->
+        <button type="button" disabled aria-disabled="true" class="group glass-card rounded-2xl p-5 text-left border border-white/10 hover:border-red-400/30 transition-all opacity-90 cursor-not-allowed">
+          <div class="flex items-center justify-between mb-3">
+            <div class="h-11 w-11 rounded-xl bg-red-500/15 border border-red-400/30 flex items-center justify-center">
+              <i data-lucide="youtube" class="w-6 h-6 text-red-400"></i>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/15">
+              Coming Soon
+            </span>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white">YouTube</h3>
+          <p class="text-sm text-slate-400 mt-1">Festival &amp; AGM recordings</p>
+        </button>
+
+        <!-- Instagram -->
+        <button type="button" disabled aria-disabled="true" class="group glass-card rounded-2xl p-5 text-left border border-white/10 hover:border-pink-400/30 transition-all opacity-90 cursor-not-allowed">
+          <div class="flex items-center justify-between mb-3">
+            <div class="h-11 w-11 rounded-xl bg-pink-500/15 border border-pink-400/30 flex items-center justify-center">
+              <i data-lucide="instagram" class="w-6 h-6 text-pink-400"></i>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/15">
+              Coming Soon
+            </span>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white">Instagram</h3>
+          <p class="text-sm text-slate-400 mt-1">Celebration photo reels</p>
+        </button>
+
+        <!-- X (Twitter) -->
+        <button type="button" disabled aria-disabled="true" class="group glass-card rounded-2xl p-5 text-left border border-white/10 hover:border-sky-400/30 transition-all opacity-90 cursor-not-allowed">
+          <div class="flex items-center justify-between mb-3">
+            <div class="h-11 w-11 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center">
+              <i data-lucide="twitter" class="w-6 h-6 text-sky-400"></i>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/15">
+              Coming Soon
+            </span>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white">X</h3>
+          <p class="text-sm text-slate-400 mt-1">Instant civic &amp; power alerts</p>
+        </button>
+
+        <!-- Facebook -->
+        <button type="button" disabled aria-disabled="true" class="group glass-card rounded-2xl p-5 text-left border border-white/10 hover:border-blue-400/30 transition-all opacity-90 cursor-not-allowed">
+          <div class="flex items-center justify-between mb-3">
+            <div class="h-11 w-11 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center">
+              <i data-lucide="facebook" class="w-6 h-6 text-blue-400"></i>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/15">
+              Coming Soon
+            </span>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white">Facebook</h3>
+          <p class="text-sm text-slate-400 mt-1">Resident clubs &amp; discussions</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-sm text-slate-400 pb-4 space-y-1">
+      <p class="font-medium text-slate-300">Vinoth Viruksha Residents Welfare Association</p>
+      <p id="last-updated-note" class="text-xs text-slate-400">Initializing data feed...</p>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: Paste your Published Google Sheet CSV link below
+    // =========================================================================
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRnW1w6C4imDj-BRhXZhY9Nlqf31AYXWxQdu2gtMczsoCilYdk8saLdyIAgUuNKOahHzr0UrwemfrKs/pub?gid=0&single=true&output=csv";
+
+    // Fallback CSV used automatically offline or before CSV_URL is configured
+    const FALLBACK_CSV = `Greeting,Headlines,Hall_Status,Emergency_Contacts
+"Welcome Home to Vinoth Viruksha — Safe, Connected, and Thriving Together!","Scheduled overhead water tank cleaning on Sunday, 9:00 AM to 12:30 PM. Please store water in advance.","Available for Residents","Main Gate Security - +91 98765 43210"
+,"Basement EV charging bays B1 & B2 are now active. Contact the office for RFID card activation.",,"Estate Manager (Mr. Karthik) - +91 98400 11223"
+,"Evening yoga & senior citizens walk every day at 6:00 PM in the Central Courtyard.",,"24/7 Lift & Power Backup - +91 98410 44556"
+,"Monthly maintenance receipts have been emailed to all flat owners.",,"Apollo Emergency Ambulance - 1066"`;
+
+    // =========================================================================
+    // 1. LIVE CLOCK & DATE
+    // =========================================================================
+    function updateClock() {
+      const now = new Date();
+      const timeEl = document.getElementById("live-time");
+      const dateEl = document.getElementById("live-date");
+
+      timeEl.textContent = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+
+      dateEl.textContent = now.toLocaleDateString([], {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    // =========================================================================
+    // 2. ROBUST CSV PARSER (Handles quoted commas, escaped quotes, CRLF/LF)
+    // =========================================================================
+    function parseCSV(csvText) {
+      const rows = [];
+      let currentRow = [];
+      let currentCell = "";
+      let inQuotes = false;
+
+      if (!csvText) return rows;
+      // Strip UTF-8 BOM if present
+      if (csvText.charCodeAt(0) === 0xFEFF) {
+        csvText = csvText.slice(1);
+      }
+
+      for (let i = 0; i < csvText.length; i++) {
+        const char = csvText[i];
+        const nextChar = csvText[i + 1];
+
+        if (inQuotes) {
+          if (char === '"' && nextChar === '"') {
+            currentCell += '"';
+            i++;
+          } else if (char === '"') {
+            inQuotes = false;
+          } else {
+            currentCell += char;
+          }
+        } else {
+          if (char === '"') {
+            inQuotes = true;
+          } else if (char === ",") {
+            currentRow.push(currentCell.trim());
+            currentCell = "";
+          } else if (char === "\r" && nextChar === "\n") {
+            currentRow.push(currentCell.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentCell = "";
+            i++;
+          } else if (char === "\n" || char === "\r") {
+            currentRow.push(currentCell.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentCell = "";
+          } else {
+            currentCell += char;
+          }
+        }
+      }
+
+      if (currentCell.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentCell.trim());
+        rows.push(currentRow);
+      }
+
+      return rows;
+    }
+
+    // =========================================================================
+    // 3. DATA EXTRACTION & RENDERING
+    // =========================================================================
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function splitContact(rawEntry) {
+      // Prefer splitting on " - " so numbers like "98765-43210" stay intact
+      let splitIdx = rawEntry.indexOf(" - ");
+      let sepLength = 3;
+
+      if (splitIdx === -1) {
+        splitIdx = rawEntry.indexOf("-");
+        sepLength = 1;
+      }
+
+      if (splitIdx === -1) {
+        return { name: rawEntry.trim(), number: "" };
+      }
+
+      const name = rawEntry.slice(0, splitIdx).trim();
+      const number = rawEntry.slice(splitIdx + sepLength).trim();
+      return { name, number };
+    }
+
+    function renderCommunityData(rows, sourceMode) {
+      // Row 0 = Headers, Row 1 = First data row (A2, B2, C2, D2)
+      const firstDataRow = rows[1] || [];
+
+      // 1. Greeting (Cell A2 -> row 1, col 0)
+      const greeting = (firstDataRow[0] || "").trim() || "Welcome to Vinoth Viruksha Apartment Community!";
+      document.getElementById("greeting-text").textContent = greeting;
+
+      // 2. Hall_Status (Cell C2 -> row 1, col 2)
+      const hallStatus = (firstDataRow[2] || "").trim() || "Status Unavailable";
+      renderHallStatus(hallStatus);
+
+      // 3. Headlines (All non-empty rows in Column B -> col 1, row >= 1)
+      const headlines = [];
+      for (let r = 1; r < rows.length; r++) {
+        const val = (rows[r]?.[1] || "").trim();
+        if (val) headlines.push(val);
+      }
+      renderHeadlines(headlines);
+
+      // 4. Emergency_Contacts (All non-empty rows in Column D -> col 3, row >= 1)
+      const contacts = [];
+      for (let r = 1; r < rows.length; r++) {
+        const val = (rows[r]?.[3] || "").trim();
+        if (val) contacts.push(splitContact(val));
+      }
+      renderContacts(contacts);
+
+      // Update Sync Badge & Timestamp
+      const badgeEl = document.getElementById("sync-badge");
+      const noteEl = document.getElementById("last-updated-note");
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      if (sourceMode === "live") {
+        badgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30";
+        badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Sheet`;
+        noteEl.textContent = `Live data synced at ${timeStr}`;
+      } else if (sourceMode === "demo") {
+        badgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30";
+        badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> Sample Data`;
+        noteEl.textContent = `Showing sample data (Replace CSV_URL with your Google Sheet link) • ${timeStr}`;
+      } else {
+        badgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30";
+        badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Offline Fallback`;
+        noteEl.textContent = `Could not reach live sheet — showing offline fallback data • ${timeStr}`;
+      }
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function renderHallStatus(statusText) {
+      const card = document.getElementById("hall-status-card");
+      const iconWrap = document.getElementById("hall-icon-wrap");
+      const iconEl = document.getElementById("hall-icon");
+      const textEl = document.getElementById("hall-status-text");
+      const pillEl = document.getElementById("hall-indicator-pill");
+      const pingEl = document.getElementById("hall-ping");
+      const dotEl = document.getElementById("hall-dot");
+      const labelEl = document.getElementById("hall-badge-label");
+
+      textEl.textContent = statusText;
+      const lower = statusText.toLowerCase();
+
+      if (lower.includes("available")) {
+        card.className = "glass-panel rounded-3xl p-6 sm:p-7 transition-all duration-300 border-emerald-400/35 shadow-glow-green";
+        iconWrap.className = "h-14 w-14 rounded-2xl flex items-center justify-center border shrink-0 bg-emerald-500/20 border-emerald-400/40";
+        iconEl.setAttribute("data-lucide", "check-circle-2");
+        iconEl.className = "w-7 h-7 text-emerald-300";
+        pillEl.className = "inline-flex items-center gap-3 self-start sm:self-center px-5 py-3 rounded-2xl border bg-emerald-500/15 border-emerald-400/40";
+        pingEl.className = "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-400";
+        dotEl.className = "relative inline-flex rounded-full h-4 w-4 bg-emerald-400 shadow-[0_0_12px_#34d399]";
+        labelEl.textContent = "Available";
+        labelEl.className = "text-base sm:text-lg font-bold tracking-wide text-emerald-200";
+      } else if (lower.includes("booked")) {
+        card.className = "glass-panel rounded-3xl p-6 sm:p-7 transition-all duration-300 border-rose-400/35 shadow-glow-red";
+        iconWrap.className = "h-14 w-14 rounded-2xl flex items-center justify-center border shrink-0 bg-rose-500/20 border-rose-400/40";
+        iconEl.setAttribute("data-lucide", "calendar-x-2");
+        iconEl.className = "w-7 h-7 text-rose-300";
+        pillEl.className = "inline-flex items-center gap-3 self-start sm:self-center px-5 py-3 rounded-2xl border bg-rose-500/15 border-rose-400/40";
+        pingEl.className = "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-rose-400";
+        dotEl.className = "relative inline-flex rounded-full h-4 w-4 bg-rose-500 shadow-[0_0_12px_#f43f5e]";
+        labelEl.textContent = "Booked";
+        labelEl.className = "text-base sm:text-lg font-bold tracking-wide text-rose-200";
+      } else {
+        card.className = "glass-panel rounded-3xl p-6 sm:p-7 transition-all duration-300 border-amber-400/35 shadow-glow-amber";
+        iconWrap.className = "h-14 w-14 rounded-2xl flex items-center justify-center border shrink-0 bg-amber-500/20 border-amber-400/40";
+        iconEl.setAttribute("data-lucide", "alert-circle");
+        iconEl.className = "w-7 h-7 text-amber-300";
+        pillEl.className = "inline-flex items-center gap-3 self-start sm:self-center px-5 py-3 rounded-2xl border bg-amber-500/15 border-amber-400/40";
+        pingEl.className = "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-amber-400";
+        dotEl.className = "relative inline-flex rounded-full h-4 w-4 bg-amber-400 shadow-[0_0_12px_#fbbf24]";
+        labelEl.textContent = "Notice";
+        labelEl.className = "text-base sm:text-lg font-bold tracking-wide text-amber-200";
+      }
+    }
+
+    function renderHeadlines(headlines) {
+      const listEl = document.getElementById("headlines-list");
+      const countEl = document.getElementById("headlines-count");
+      countEl.textContent = headlines.length;
+
+      if (headlines.length === 0) {
+        listEl.innerHTML = `
+          <li class="glass-card rounded-2xl p-5 text-center text-slate-300 text-base">
+            No active community headlines at the moment.
+          </li>`;
+        return;
+      }
+
+      listEl.innerHTML = headlines.map((item) => `
+        <li class="glass-card rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 hover:border-cyan-400/35 transition-colors">
+          <div class="mt-0.5 h-9 w-9 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0">
+            <i data-lucide="bell-ring" class="w-5 h-5 text-amber-300"></i>
+          </div>
+          <p class="text-base sm:text-lg font-medium text-slate-100 leading-relaxed">
+            ${escapeHTML(item)}
+          </p>
+        </li>
+      `).join("");
+    }
+
+    function renderContacts(contacts) {
+      const listEl = document.getElementById("contacts-list");
+
+      if (contacts.length === 0) {
+        listEl.innerHTML = `
+          <div class="glass-card rounded-2xl p-5 text-center text-slate-300 text-base">
+            No emergency contacts listed.
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = contacts.map(({ name, number }) => {
+        const dialable = number.replace(/[^\d+]/g, "");
+        const hasNumber = dialable.length > 0;
+
+        return `
+          <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-rose-400/35 transition-colors">
+            <div class="min-w-0">
+              <h3 class="text-base sm:text-lg font-bold text-white leading-snug break-words">
+                ${escapeHTML(name)}
+              </h3>
+              <p class="text-base sm:text-lg font-semibold text-cyan-300 mt-0.5 tracking-wide">
+                ${escapeHTML(number || "Number unavailable")}
+              </p>
+            </div>
+            ${hasNumber ? `
+              <a
+                href="tel:${escapeHTML(dialable)}"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-base transition-all shadow-glow-green shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+              >
+                <i data-lucide="phone" class="w-5 h-5"></i>
+                <span>Call Now</span>
+              </a>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. FETCH LIVE DATA WITH OFFLINE FALLBACK
+    // =========================================================================
+    async function loadCommunityData(isManualRefresh = false) {
+      const refreshBtn = document.getElementById("refresh-btn");
+      const refreshIcon = document.getElementById("refresh-icon");
+
+      if (isManualRefresh) {
+        refreshBtn.disabled = true;
+        refreshIcon?.classList.add("animate-spin");
+      }
+
+      try {
+        const isConfigured =
+          typeof CSV_URL === "string" &&
+          CSV_URL.trim().startsWith("http") &&
+          !CSV_URL.includes("[PASTE_YOUR_CSV_LINK_HERE]");
+
+        if (!isConfigured) {
+          const fallbackRows = parseCSV(FALLBACK_CSV);
+          renderCommunityData(fallbackRows, "demo");
+          return;
+        }
+
+        // Cache-busting query param so Google Sheet updates appear promptly
+        const fetchUrl = new URL(CSV_URL.trim());
+        fetchUrl.searchParams.set("_cb", Date.now().toString());
+
+        const response = await fetch(fetchUrl.toString(), { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP error ${response.status}`);
+        }
+
+        const csvText = await response.text();
+        const rows = parseCSV(csvText);
+
+        if (rows.length < 2) {
+          throw new Error("CSV contains no data rows");
+        }
+
+        renderCommunityData(rows, "live");
+      } catch (err) {
+        console.warn("Falling back to offline sample data:", err);
+        const fallbackRows = parseCSV(FALLBACK_CSV);
+        renderCommunityData(fallbackRows, "offline");
+      } finally {
+        if (isManualRefresh) {
+          setTimeout(() => {
+            refreshBtn.disabled = false;
+            document.getElementById("refresh-icon")?.classList.remove("animate-spin");
+          }, 350);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. INITIALIZE ON LOAD
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+      loadCommunityData(false);
+    });
+  </script>
+</body>
+</html>
