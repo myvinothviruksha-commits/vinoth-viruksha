@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vinoth Viruksha | Chennai Community Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            glow: '0 0 40px -10px rgba(34, 211, 238, 0.28)',
+            emeraldGlow: '0 0 40px -10px rgba(16, 185, 129, 0.30)',
+            amberGlow: '0 0 40px -10px rgba(245, 158, 11, 0.30)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #050814;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bg-mesh {
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 16%, rgba(16, 185, 129, 0.16), transparent 34%),
+        radial-gradient(circle at 50% 85%, rgba(99, 102, 241, 0.14), transparent 42%);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.82), rgba(9, 14, 29, 0.88));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+    .glass-pill {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    audio::-webkit-media-controls-panel {
+      background-color: #e2e8f0;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-mesh antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- Sticky Futuristic Header -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-[#050814]/85 backdrop-blur-xl">
+    <div class="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <!-- Brand & Location -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-sky-500 text-slate-950 shadow-lg shadow-cyan-500/25">
+              <i data-lucide="building-2" class="h-6 w-6 stroke-[2.4]"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">Vinoth Viruksha</h1>
+                <span id="data-source-badge" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+                  <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Initializing
+                </span>
+              </div>
+              <p class="mt-0.5 flex items-center gap-1.5 text-sm font-medium text-slate-300 sm:text-base">
+                <i data-lucide="map-pin" class="h-4 w-4 text-cyan-400"></i>
+                Chennai Apartment Community Portal
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live IST Clock & Refresh Button -->
+        <div class="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+          <div class="glass-pill flex items-center gap-3 rounded-2xl px-4 py-2.5">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
+              <i data-lucide="clock" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <div id="ist-time" class="font-mono text-lg font-bold tracking-wide text-white sm:text-xl">--:--:-- --</div>
+              <div id="ist-date" class="text-xs font-medium text-slate-300 sm:text-sm">Loading IST Date...</div>
+            </div>
+          </div>
+
+          <button
+            id="refresh-btn"
+            type="button"
+            onclick="loadCommunityData(true)"
+            class="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-400 px-5 py-3 text-base font-bold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:from-cyan-300 hover:to-sky-300 active:scale-[0.98] disabled:opacity-60"
+          >
+            <i id="refresh-icon" data-lucide="refresh-cw" class="h-5 w-5 stroke-[2.4]"></i>
+            <span>Refresh Data</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sync Info Bar -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs font-medium text-slate-400 sm:text-sm">
+        <span id="sync-status-text">Checking community feed...</span>
+        <span class="text-slate-400">Designed for all residents • Tap any phone button to call directly</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-6xl space-y-10 px-4 py-7 sm:px-6 sm:py-10">
+
+    <!-- 1. IMPORTANT HEADLINES -->
+    <section aria-labelledby="heading-headlines" class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-500/15 text-amber-300">
+            <i data-lucide="megaphone" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <h2 id="heading-headlines" class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Important Headlines</h2>
+            <p class="text-sm text-slate-300 sm:text-base">Urgent notices &amp; announcements for residents</p>
+          </div>
+        </div>
+        <span id="headlines-count" class="rounded-full border border-amber-400/30 bg-amber-500/15 px-3.5 py-1 text-sm font-bold text-amber-200">0</span>
+      </div>
+      <div id="headlines-container" class="grid gap-4 md:grid-cols-2"></div>
+    </section>
+
+    <!-- 2. DAILY GOOD MORNING MESSAGE -->
+    <section aria-labelledby="heading-morning" class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-yellow-400/35 bg-yellow-500/15 text-yellow-300">
+          <i data-lucide="sunrise" class="h-6 w-6"></i>
+        </div>
+        <div>
+          <h2 id="heading-morning" class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Daily Good Morning Message</h2>
+          <p class="text-sm text-slate-300 sm:text-base">Today's community thought &amp; warm wishes</p>
+        </div>
+      </div>
+      <div id="morning-container"></div>
+    </section>
+
+    <!-- 3. ESSENTIAL & EMERGENCY CONTACTS -->
+    <section aria-labelledby="heading-contacts" class="space-y-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-rose-400/35 bg-rose-500/15 text-rose-300">
+            <i data-lucide="phone-call" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <h2 id="heading-contacts" class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Essential &amp; Emergency Contacts</h2>
+            <p class="text-sm text-slate-300 sm:text-base">One-tap direct calling for Chennai services &amp; apartment support</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Filter Pills -->
+      <div id="contact-filters" class="no-scrollbar flex flex-wrap gap-2.5"></div>
+
+      <!-- Contacts Grid -->
+      <div id="contacts-container" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- 4. PLANT SAPLINGS -->
+    <section aria-labelledby="heading-saplings" class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-400/35 bg-emerald-500/15 text-emerald-300">
+            <i data-lucide="sprout" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <h2 id="heading-saplings" class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Plant Saplings</h2>
+            <p class="text-sm text-slate-300 sm:text-base">Green initiative, sapling distribution &amp; eco updates</p>
+          </div>
+        </div>
+        <span id="saplings-count" class="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-1 text-sm font-bold text-emerald-200">0</span>
+      </div>
+      <div id="saplings-container" class="grid gap-5 md:grid-cols-2"></div>
+    </section>
+
+    <!-- 5. AUDIO SONG & VIDEO SONG -->
+    <section aria-labelledby="heading-media" class="space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-violet-400/35 bg-violet-500/15 text-violet-300">
+          <i data-lucide="music" class="h-6 w-6"></i>
+        </div>
+        <div>
+          <h2 id="heading-media" class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Audio Song &amp; Video Song</h2>
+          <p class="text-sm text-slate-300 sm:text-base">Devotional tracks, soothing melodies &amp; community videos</p>
+        </div>
+      </div>
+
+      <div id="media-container" class="space-y-6"></div>
+    </section>
+
+  </main>
+
+  <footer class="mt-10 border-t border-white/10 bg-slate-950/70 py-8 text-center">
+    <div class="mx-auto max-w-6xl px-4 text-sm text-slate-400 sm:text-base">
+      <p class="font-semibold text-slate-200">Vinoth Viruksha Apartment Residents Welfare Association • Chennai</p>
+      <p class="mt-1">Stay Connected • Stay Safe • Keep Our Community Green</p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: Paste your published Google Sheets CSV URL below
+    // =========================================================================
+    const CSV_URL = "[PASTE_YOUR_CSV_LINK_HERE]";
+
+    // Realistic Chennai Offline Fallback Data (RFC-4180 CSV format)
+    const FALLBACK_CSV = `Headlines,Morning_Message,Emergency_Contacts,Plant_Saplings,Media_Songs
+"Metro Water Sump Cleaning scheduled tomorrow 10:00 AM to 1:00 PM. Please store sufficient water in advance.",,"Maintenance | Selvam (Estate Manager) - +91 98401 23456","Neem, Tulsi & Hibiscus Saplings (20 Free Units) - Collect near Block A Garden","Audio | Morning Peaceful Flute Melody - https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+"TNEB Maintenance Notice: Planned power shutdown in our Chennai feeder on Saturday 9:00 AM - 2:00 PM. DG backup will run for lifts & common lights.",,"Maintenance | Murugan (Plumber & Sump) - +91 98402 34567","Curry Leaf & Aloe Vera Pots Available - Weekend Eco Drive at Stilt Parking","Audio | Evening Relaxation Instrumental - https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+"Basement Visitor Parking & EV Charging Etiquette: Kindly register guest vehicles at Main Security Gate.",,"TNEB | TANGEDCO Fault & Fuse-Off Helpline - 1912","Urban Terrace Gardening Reel - https://www.instagram.com/reel/C5vG7x8y9Ab/","Video | Community Morning Ambience & Nature Walk - https://www.youtube.com/watch?v=jfKfPfyJRdk"
+"Monthly Residents Welfare Meeting this Sunday at 10:30 AM in the Terrace Community Hall.",,"TNEB | Local AE Office (Chennai Division) - 044 2852 0131","Jasmine & Bougainvillea Care Tips - https://www.instagram.com/p/C4xK2mN9pQr/","Video | Scenic Relaxing Garden View - https://youtu.be/aqz-KE-bpKQ"
+,,"Police | Tamil Nadu Police Emergency - 100",,
+,,"Police | All-in-One Emergency Helpline - 112",,
+,,"Fire | TN Fire & Rescue Services - 101",,
+,,"Hospital | 108 Government Ambulance - 108",,
+,,"Hospital | Apollo / Kauvery Emergency Desk - 044 4000 6000",,`;
+
+    const FALLBACK_QUOTES = [
+      {
+        quote: "Vanakkam Chennai! A peaceful home begins with kind neighbours, grateful hearts, and a greener tomorrow.",
+        author: "Vinoth Viruksha Community"
+      },
+      {
+        quote: "Every morning brings a fresh breeze of hope. Smile at a neighbour today and make our community brighter.",
+        author: "Vinoth Viruksha Daily Thought"
+      }
+    ];
+
+    let appState = {
+      headlines: [],
+      morningMessage: "",
+      contacts: [],
+      saplings: [],
+      media: [],
+      selectedCategory: "All",
+      isLive: false,
+      quoteSource: "Sheet"
+    };
+
+    // =========================================================================
+    // LIVE IST CLOCK & DATE
+    // =========================================================================
+    function updateISTClock() {
+      const now = new Date();
+      const timeFormatter = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+      const dateFormatter = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      const timeEl = document.getElementById("ist-time");
+      const dateEl = document.getElementById("ist-date");
+      if (timeEl) timeEl.textContent = `${timeFormatter.format(now).toUpperCase()} IST`;
+      if (dateEl) dateEl.textContent = dateFormatter.format(now);
+    }
+
+    setInterval(updateISTClock, 1000);
+    updateISTClock();
+
+    // =========================================================================
+    // RFC-4180 COMPLIANT CSV PARSER (Handles quoted commas, quotes & newlines)
+    // =========================================================================
+    function parseCSV(csvText) {
+      const cleanText = (csvText || "").replace(/^\uFEFF/, "");
+      const rows = [];
+      let currentRow = [];
+      let currentField = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const char = cleanText[i];
+        const nextChar = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (char === '"' && nextChar === '"') {
+            currentField += '"';
+            i++;
+          } else if (char === '"') {
+            inQuotes = false;
+          } else {
+            currentField += char;
+          }
+        } else {
+          if (char === '"') {
+            inQuotes = true;
+          } else if (char === ',') {
+            currentRow.push(currentField.trim());
+            currentField = "";
+          } else if (char === '\r' && nextChar === '\n') {
+            currentRow.push(currentField.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = "";
+            i++;
+          } else if (char === '\n' || char === '\r') {
+            currentRow.push(currentField.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = "";
+          } else {
+            currentField += char;
+          }
+        }
+      }
+
+      if (currentField.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentField.trim());
+        rows.push(currentRow);
+      }
+
+      return rows.filter(row => row.some(cell => cell !== ""));
+    }
+
+    // =========================================================================
+    // HTML ESCAPING & HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function cleanTelHref(phone) {
+      return String(phone ?? "").replace(/[^\d+]/g, "");
+    }
+
+    function extractInstagramInfo(text) {
+      const regex = /https?:\/\/(?:www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]+)(?:\/[^\s]*)?/i;
+      const match = text.match(regex);
+      if (!match) return null;
+
+      const type = match[1].toLowerCase();
+      const id = match[2];
+      const cleanUrl = `https://www.instagram.com/${type}/${id}/`;
+      const embedUrl = `${cleanUrl}embed/`;
+
+      let title = text
+        .replace(match[0], "")
+        .replace(/[\s\-–—:|]+$/g, "")
+        .replace(/^[\s\-–—:|]+/g, "")
+        .trim();
+
+      if (!title) {
+        title = type === "reel" ? "Community Plant Sapling Reel" : "Community Plant Sapling Post";
+      }
+
+      return { title, cleanUrl, embedUrl, type };
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const match = url.match(
+        /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i
+      );
+      return match ? match[1] : null;
+    }
+
+    // =========================================================================
+    // PARSERS FOR COLUMNS C, D, E
+    // =========================================================================
+    function parseContactEntry(raw) {
+      let category = "General";
+      let rest = raw.trim();
+
+      const pipeIndex = rest.indexOf("|");
+      if (pipeIndex !== -1) {
+        category = rest.slice(0, pipeIndex).trim() || "General";
+        rest = rest.slice(pipeIndex + 1).trim();
+      }
+
+      let name = rest;
+      let phone = "";
+
+      const phoneSplitMatch = rest.match(/^(.*?)\s*[-–—]\s*([+\d][\d\s().-]{2,})$/);
+      if (phoneSplitMatch) {
+        name = phoneSplitMatch[1].trim();
+        phone = phoneSplitMatch[2].trim();
+      } else {
+        const lastDash = rest.lastIndexOf("-");
+        if (lastDash !== -1) {
+          name = rest.slice(0, lastDash).trim();
+          phone = rest.slice(lastDash + 1).trim();
+        }
+      }
+
+      return { category, name: name || category, phone };
+    }
+
+    function parseMediaEntry(raw) {
+      let mediaType = null;
+      let remainder = raw.trim();
+
+      const prefixMatch = remainder.match(/^(Audio|Video)\s*\|\s*(.+)$/i);
+      if (prefixMatch) {
+        mediaType = prefixMatch[1].toLowerCase() === "audio" ? "Audio" : "Video";
+        remainder = prefixMatch[2].trim();
+      }
+
+      const urlMatch = remainder.match(/https?:\/\/\S+/i);
+      const url = urlMatch ? urlMatch[0].replace(/[),.;]+$/, "") : "";
+
+      let title = remainder;
+      if (urlMatch) {
+        title = remainder
+          .replace(urlMatch[0], "")
+          .replace(/[\s\-–—:|]+$/g, "")
+          .replace(/^[\s\-–—:|]+/g, "")
+          .trim();
+      }
+
+      const youtubeId = extractYouTubeId(url);
+      if (!mediaType) {
+        mediaType = /\.(mp3|wav|ogg|m4a|aac|flac)(\?.*)?$/i.test(url) ? "Audio" : "Video";
+      }
+
+      if (!title) {
+        title = mediaType === "Audio" ? "Community Audio Track" : "Community Video Song";
+      }
+
+      return { mediaType, title, url, youtubeId };
+    }
+
+    // =========================================================================
+    // CATEGORY STYLING (Supports Maintenance, TNEB, Police, Fire, Hospital + Dynamic)
+    // =========================================================================
+    function getCategoryStyle(category) {
+      const key = category.toLowerCase();
+
+      if (key.includes("maint")) {
+        return {
+          icon: "wrench",
+          badge: "border-sky-400/35 bg-sky-500/15 text-sky-200",
+          iconBox: "border-sky-400/35 bg-sky-500/15 text-sky-300",
+          border: "hover:border-sky-400/45"
+        };
+      }
+      if (key.includes("tneb") || key.includes("eb") || key.includes("power") || key.includes("elec")) {
+        return {
+          icon: "zap",
+          badge: "border-amber-400/35 bg-amber-500/15 text-amber-200",
+          iconBox: "border-amber-400/35 bg-amber-500/15 text-amber-300",
+          border: "hover:border-amber-400/45"
+        };
+      }
+      if (key.includes("police") || key.includes("security")) {
+        return {
+          icon: "shield-alert",
+          badge: "border-indigo-400/35 bg-indigo-500/15 text-indigo-200",
+          iconBox: "border-indigo-400/35 bg-indigo-500/15 text-indigo-300",
+          border: "hover:border-indigo-400/45"
+        };
+      }
+      if (key.includes("fire")) {
+        return {
+          icon: "flame",
+          badge: "border-orange-400/40 bg-orange-500/15 text-orange-200",
+          iconBox: "border-orange-400/40 bg-orange-500/15 text-orange-300",
+          border: "hover:border-orange-400/45"
+        };
+      }
+      if (key.includes("hosp") || key.includes("amb") || key.includes("med") || key.includes("health")) {
+        return {
+          icon: "heart-pulse",
+          badge: "border-rose-400/40 bg-rose-500/15 text-rose-200",
+          iconBox: "border-rose-400/40 bg-rose-500/15 text-rose-300",
+          border: "hover:border-rose-400/45"
+        };
+      }
+
+      // Deterministic dynamic palette for any future categories added in CSV
+      const dynamicPalettes = [
+        {
+          icon: "phone",
+          badge: "border-teal-400/35 bg-teal-500/15 text-teal-200",
+          iconBox: "border-teal-400/35 bg-teal-500/15 text-teal-300",
+          border: "hover:border-teal-400/45"
+        },
+        {
+          icon: "life-buoy",
+          badge: "border-violet-400/35 bg-violet-500/15 text-violet-200",
+          iconBox: "border-violet-400/35 bg-violet-500/15 text-violet-300",
+          border: "hover:border-violet-400/45"
+        },
+        {
+          icon: "user-check",
+          badge: "border-cyan-400/35 bg-cyan-500/15 text-cyan-200",
+          iconBox: "border-cyan-400/35 bg-cyan-500/15 text-cyan-300",
+          border: "hover:border-cyan-400/45"
+        }
+      ];
+
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) {
+        hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+      }
+      return dynamicPalettes[hash % dynamicPalettes.length];
+    }
+
+    // =========================================================================
+    // DATA FETCHING (CSV + DAILY QUOTE FALLBACK)
+    // =========================================================================
+    async function fetchDailyQuote() {
+      try {
+        const res = await fetch("https://dummyjson.com/quotes/random", { cache: "no-store" });
+        if (!res.ok) throw new Error("Quote API error");
+        const data = await res.json();
+        if (data && data.quote) {
+          return {
+            text: data.quote,
+            author: data.author || "Daily Inspiration",
+            source: "DummyJSON Live Quote"
+          };
+        }
+      } catch (err) {
+        // Fallback if offline
+      }
+      const picked = FALLBACK_QUOTES[new Date().getDate() % FALLBACK_QUOTES.length];
+      return {
+        text: picked.quote,
+        author: picked.author,
+        source: "Offline Inspiration"
+      };
+    }
+
+    async function loadCommunityData(isManualRefresh = false) {
+      const btn = document.getElementById("refresh-btn");
+      const icon = document.getElementById("refresh-icon");
+      const statusText = document.getElementById("sync-status-text");
+      const sourceBadge = document.getElementById("data-source-badge");
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add("animate-spin");
+      if (statusText) statusText.textContent = isManualRefresh ? "Refreshing community updates..." : "Loading community updates...";
+
+      let csvContent = FALLBACK_CSV;
+      let isLive = false;
+
+      const isConfiguredUrl =
+        CSV_URL &&
+        CSV_URL !== "[PASTE_YOUR_CSV_LINK_HERE]" &&
+        /^https?:\/\//i.test(CSV_URL.trim());
+
+      if (isConfiguredUrl) {
+        try {
+          const separator = CSV_URL.includes("?") ? "&" : "?";
+          const fetchUrl = `${CSV_URL.trim()}${separator}_ts=${Date.now()}`;
+          const response = await fetch(fetchUrl, { cache: "no-store" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const text = await response.text();
+          if (text && text.trim().length > 0) {
+            csvContent = text;
+            isLive = true;
+          }
+        } catch (err) {
+          console.warn("Live CSV fetch failed, switching to Chennai offline fallback data:", err);
+        }
+      }
+
+      const rows = parseCSV(csvContent);
+      // Row 0 is headers: Headlines | Morning_Message | Emergency_Contacts | Plant_Saplings | Media_Songs
+      const dataRows = rows.slice(1);
+
+      const headlines = [];
+      const contacts = [];
+      const saplings = [];
+      const media = [];
+
+      // Cell B2 is rows[1][1] (index 0 of dataRows, column index 1)
+      const cellB2 = (dataRows[0] && dataRows[0][1]) ? dataRows[0][1].trim() : "";
+
+      for (const row of dataRows) {
+        const colA = (row[0] || "").trim();
+        const colC = (row[2] || "").trim();
+        const colD = (row[3] || "").trim();
+        const colE = (row[4] || "").trim();
+
+        if (colA) headlines.push(colA);
+        if (colC) contacts.push(parseContactEntry(colC));
+        if (colD) saplings.push(colD);
+        if (colE) media.push(parseMediaEntry(colE));
+      }
+
+      let morningPayload;
+      if (cellB2) {
+        morningPayload = {
+          text: cellB2,
+          author: "Vinoth Viruksha Community Desk",
+          source: "Community Sheet (B2)"
+        };
+      } else {
+        morningPayload = await fetchDailyQuote();
+      }
+
+      appState = {
+        ...appState,
+        headlines,
+        morningMessage: morningPayload,
+        contacts,
+        saplings,
+        media,
+        isLive
+      };
+
+      const existingCategories = new Set(["All", ...contacts.map(c => c.category)]);
+      if (!existingCategories.has(appState.selectedCategory)) {
+        appState.selectedCategory = "All";
+      }
+
+      renderAll();
+
+      // Update status indicators
+      const syncTime = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      }).format(new Date());
+
+      if (sourceBadge) {
+        if (isLive) {
+          sourceBadge.className = "inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300";
+          sourceBadge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>Live CSV Connected`;
+        } else {
+          sourceBadge.className = "inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-200";
+          sourceBadge.innerHTML = `<span class="h-2 w-2 rounded-full bg-amber-400"></span>Chennai Offline Fallback`;
+        }
+      }
+
+      if (statusText) {
+        statusText.textContent = isLive
+          ? `Live feed synced at ${syncTime} IST`
+          : `Showing Chennai offline fallback data (Last checked ${syncTime} IST)`;
+      }
+
+      if (btn) btn.disabled = false;
+      if (icon) icon.classList.remove("animate-spin");
+    }
+
+    // =========================================================================
+    // RENDERING SECTIONS IN EXACT TOP-TO-BOTTOM ORDER
+    // =========================================================================
+    function renderAll() {
+      renderHeadlines();
+      renderMorningMessage();
+      renderContactFilters();
+      renderContacts();
+      renderSaplings();
+      renderMedia();
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    // 1. Important Headlines
+    function renderHeadlines() {
+      const container = document.getElementById("headlines-container");
+      const countEl = document.getElementById("headlines-count");
+      const items = appState.headlines;
+
+      if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? "Notice" : "Notices"}`;
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="glass-card col-span-full rounded-2xl p-6 text-center text-base text-slate-300">
+            No urgent headlines at the moment. Everything in Vinoth Viruksha is running smoothly.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map((headline, idx) => `
+        <article class="glass-card shadow-amberGlow relative overflow-hidden rounded-2xl border-l-4 border-l-amber-400 p-5 sm:p-6 transition hover:border-amber-300/45">
+          <div class="flex items-start gap-4">
+            <div class="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-500/15 text-amber-300">
+              <i data-lucide="alert-triangle" class="h-6 w-6"></i>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-200">
+                  <span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                  Urgent Notice #${idx + 1}
+                </span>
+              </div>
+              <p class="text-lg font-semibold leading-relaxed text-slate-50 sm:text-xl">${escapeHtml(headline)}</p>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // 2. Daily Good Morning Message
+    function renderMorningMessage() {
+      const container = document.getElementById("morning-container");
+      const msg = appState.morningMessage;
+
+      container.innerHTML = `
+        <div class="glass-card shadow-glow relative overflow-hidden rounded-3xl border border-cyan-400/25 p-6 sm:p-8">
+          <div class="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-gradient-to-br from-amber-400/20 to-cyan-400/10 blur-2xl"></div>
+          <div class="relative flex flex-col gap-5 sm:flex-row sm:items-start">
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 text-slate-950 shadow-lg shadow-amber-500/25">
+              <i data-lucide="sun" class="h-8 w-8 stroke-[2.2]"></i>
+            </div>
+            <div class="flex-1 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-500/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-yellow-200">
+                  <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+                  Good Morning, Vinoth Viruksha!
+                </span>
+                <span class="text-xs font-semibold text-cyan-300/90">${escapeHtml(msg.source)}</span>
+              </div>
+              <blockquote class="text-xl font-bold leading-relaxed text-white sm:text-2xl">
+                “${escapeHtml(msg.text)}”
+              </blockquote>
+              <p class="text-base font-medium text-cyan-200">— ${escapeHtml(msg.author)}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. Essential & Emergency Contacts
+    function renderContactFilters() {
+      const filterContainer = document.getElementById("contact-filters");
+      const categories = ["All"];
+      const seen = new Set(["All"]);
+
+      for (const c of appState.contacts) {
+        if (!seen.has(c.category)) {
+          seen.add(c.category);
+          categories.push(c.category);
+        }
+      }
+
+      filterContainer.innerHTML = categories.map(cat => {
+        const isActive = appState.selectedCategory === cat;
+        const count = cat === "All"
+          ? appState.contacts.length
+          : appState.contacts.filter(c => c.category === cat).length;
+
+        return `
+          <button
+            type="button"
+            onclick="selectContactCategory('${escapeHtml(cat).replace(/'/g, "\\'")}')"
+            class="inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition sm:text-base ${
+              isActive
+                ? "border-cyan-300 bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/25"
+                : "border-white/15 bg-slate-900/75 text-slate-200 hover:border-white/30 hover:bg-slate-800"
+            }"
+          >
+            <span>${escapeHtml(cat)}</span>
+            <span class="rounded-full px-2 py-0.5 text-xs ${
+              isActive ? "bg-slate-950/20 text-slate-950" : "bg-white/10 text-slate-300"
+            }">${count}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectContactCategory(category) {
+      appState.selectedCategory = category;
+      renderContactFilters();
+      renderContacts();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderContacts() {
+      const container = document.getElementById("contacts-container");
+      const filtered = appState.selectedCategory === "All"
+        ? appState.contacts
+        : appState.contacts.filter(c => c.category === appState.selectedCategory);
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="glass-card col-span-full rounded-2xl p-6 text-center text-base text-slate-300">
+            No contacts found in this category.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(contact => {
+        const style = getCategoryStyle(contact.category);
+        const telNumber = cleanTelHref(contact.phone);
+
+        return `
+          <article class="glass-card flex flex-col justify-between gap-4 rounded-2xl p-5 transition ${style.border}">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider ${style.badge}">
+                  <i data-lucide="${style.icon}" class="h-3.5 w-3.5"></i>
+                  ${escapeHtml(contact.category)}
+                </span>
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl border ${style.iconBox}">
+                  <i data-lucide="${style.icon}" class="h-5 w-5"></i>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold leading-snug text-white sm:text-xl">${escapeHtml(contact.name)}</h3>
+                <p class="mt-1 font-mono text-lg font-bold text-cyan-300 sm:text-xl">${escapeHtml(contact.phone || "Number unavailable")}</p>
+              </div>
+            </div>
+
+            ${
+              telNumber
+                ? `<a href="tel:${escapeHtml(telNumber)}" class="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-3 text-lg font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:from-emerald-300 hover:to-teal-300 active:scale-[0.98]">
+                    <i data-lucide="phone-call" class="h-5 w-5 stroke-[2.5]"></i>
+                    <span>Call Now</span>
+                  </a>`
+                : `<div class="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-semibold text-slate-400">
+                    Phone Number Pending
+                  </div>`
+            }
+          </article>
+        `;
+      }).join("");
+    }
+
+    // 4. Plant Saplings
+    function renderSaplings() {
+      const container = document.getElementById("saplings-container");
+      const countEl = document.getElementById("saplings-count");
+      const items = appState.saplings;
+
+      if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? "Item" : "Items"}`;
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="glass-card col-span-full rounded-2xl p-6 text-center text-base text-slate-300">
+            No plant sapling updates posted today. Check back soon!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(entry => {
+        const ig = extractInstagramInfo(entry);
+
+        if (ig) {
+          return `
+            <article class="glass-card shadow-emeraldGlow flex flex-col justify-between gap-4 rounded-2xl border border-emerald-400/30 bg-gradient-to-b from-emerald-950/35 to-slate-900/90 p-5 sm:p-6">
+              <div class="space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-500/20 text-emerald-300">
+                      <i data-lucide="sprout" class="h-6 w-6"></i>
+                    </div>
+                    <div>
+                      <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-200">
+                        Instagram ${ig.type === "reel" ? "Reel" : "Post"}
+                      </span>
+                      <h3 class="mt-1 text-lg font-bold text-white sm:text-xl">${escapeHtml(ig.title)}</h3>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="overflow-hidden rounded-xl border border-emerald-400/25 bg-slate-950/70">
+                  <iframe
+                    src="${escapeHtml(ig.embedUrl)}"
+                    title="${escapeHtml(ig.title)}"
+                    class="h-[460px] w-full border-0"
+                    loading="lazy"
+                    allowtransparency="true"
+                    allow="encrypted-media"
+                  ></iframe>
+                </div>
+              </div>
+
+              <a
+                href="${escapeHtml(ig.cleanUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/20 px-4 py-3 text-base font-bold text-emerald-100 transition hover:bg-emerald-500/30"
+              >
+                <i data-lucide="instagram" class="h-5 w-5"></i>
+                <span>Open in Instagram</span>
+                <i data-lucide="external-link" class="h-4 w-4"></i>
+              </a>
+            </article>
+          `;
+        }
+
+        // Plain-text eco-green sapling availability card
+        return `
+          <article class="glass-card shadow-emeraldGlow flex flex-col justify-between gap-4 rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-emerald-950/40 via-slate-900/85 to-teal-950/35 p-5 sm:p-6">
+            <div class="flex items-start gap-4">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/20 text-emerald-300">
+                <i data-lucide="leaf" class="h-6 w-6"></i>
+              </div>
+              <div class="space-y-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-200">
+                  Sapling Availability
+                </span>
+                <p class="text-lg font-bold leading-relaxed text-white sm:text-xl">${escapeHtml(entry)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 border-t border-emerald-400/15 pt-3 text-sm font-medium text-emerald-200/90">
+              <i data-lucide="trees" class="h-4 w-4 text-emerald-400"></i>
+              <span>Vinoth Viruksha Green Community Drive</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // 5. Audio Song & Video Song
+    function renderMedia() {
+      const container = document.getElementById("media-container");
+      const audioItems = appState.media.filter(m => m.mediaType === "Audio");
+      const videoItems = appState.media.filter(m => m.mediaType === "Video");
+
+      if (!audioItems.length && !videoItems.length) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center text-base text-slate-300">
+            No audio or video songs added right now.
+          </div>
+        `;
+        return;
+      }
+
+      const audioHtml = audioItems.length ? `
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-3.5 py-1 text-sm font-bold text-fuchsia-200">
+              <i data-lucide="headphones" class="h-4 w-4"></i>
+              Audio Songs (${audioItems.length})
+            </span>
+          </div>
+          <div class="grid gap-4 md:grid-cols-2">
+            ${audioItems.map(item => `
+              <article class="glass-card flex flex-col justify-between gap-4 rounded-2xl border border-fuchsia-400/25 p-5 sm:p-6">
+                <div class="flex items-start gap-3.5">
+                  <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-fuchsia-400/35 bg-fuchsia-500/15 text-fuchsia-300">
+                    <i data-lucide="disc-3" class="h-6 w-6"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-fuchsia-300">Audio Song</span>
+                    <h3 class="mt-0.5 text-lg font-bold text-white sm:text-xl">${escapeHtml(item.title)}</h3>
+                  </div>
+                </div>
+
+                ${
+                  item.youtubeId
+                    ? `<div class="space-y-3">
+                        <div class="aspect-video w-full overflow-hidden rounded-xl border border-white/15 bg-black">
+                          <iframe
+                            src="https://www.youtube.com/embed/${escapeHtml(item.youtubeId)}?rel=0"
+                            title="${escapeHtml(item.title)}"
+                            class="h-full w-full border-0"
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                          ></iframe>
+                        </div>
+                      </div>`
+                    : item.url
+                      ? `<div class="space-y-3">
+                          <audio controls preload="none" class="w-full rounded-xl">
+                            <source src="${escapeHtml(item.url)}" />
+                            Your browser does not support embedded audio playback.
+                          </audio>
+                          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-fuchsia-400/35 bg-fuchsia-500/15 px-4 py-2.5 text-sm font-bold text-fuchsia-100 transition hover:bg-fuchsia-500/25">
+                            <i data-lucide="external-link" class="h-4 w-4"></i>
+                            <span>Open Audio Stream</span>
+                          </a>
+                        </div>`
+                      : `<p class="text-sm text-slate-400">Audio URL not provided.</p>`
+                }
+              </article>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      const videoHtml = videoItems.length ? `
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3.5 py-1 text-sm font-bold text-cyan-200">
+              <i data-lucide="video" class="h-4 w-4"></i>
+              Video Songs (${videoItems.length})
+            </span>
+          </div>
+          <div class="grid gap-5 md:grid-cols-2">
+            ${videoItems.map(item => `
+              <article class="glass-card flex flex-col justify-between gap-4 rounded-2xl border border-cyan-400/25 p-5 sm:p-6">
+                <div class="flex items-start gap-3.5">
+                  <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/35 bg-cyan-500/15 text-cyan-300">
+                    <i data-lucide="play-circle" class="h-6 w-6"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Video Song</span>
+                    <h3 class="mt-0.5 text-lg font-bold text-white sm:text-xl">${escapeHtml(item.title)}</h3>
+                  </div>
+                </div>
+
+                ${
+                  item.youtubeId
+                    ? `<div class="aspect-video w-full overflow-hidden rounded-xl border border-white/15 bg-black shadow-lg">
+                        <iframe
+                          src="https://www.youtube.com/embed/${escapeHtml(item.youtubeId)}?rel=0"
+                          title="${escapeHtml(item.title)}"
+                          class="h-full w-full border-0"
+                          loading="lazy"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowfullscreen
+                        ></iframe>
+                      </div>`
+                    : item.url
+                      ? `<video controls preload="metadata" class="aspect-video w-full rounded-xl border border-white/15 bg-black">
+                          <source src="${escapeHtml(item.url)}" />
+                        </video>`
+                      : `<p class="text-sm text-slate-400">Video URL not provided.</p>`
+                }
+
+                ${
+                  item.url
+                    ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-500/15 px-4 py-2.5 text-sm font-bold text-cyan-100 transition hover:bg-cyan-500/25">
+                        <i data-lucide="youtube" class="h-5 w-5"></i>
+                        <span>Watch Full Screen</span>
+                        <i data-lucide="external-link" class="h-4 w-4"></i>
+                      </a>`
+                    : ""
+                }
+              </article>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      container.innerHTML = `${audioHtml}${videoHtml}`;
+    }
+
+    // Boot application
+    document.addEventListener("DOMContentLoaded", () => {
+      loadCommunityData(false);
+    });
+  </script>
+</body>
+</html>
