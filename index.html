@@ -198,14 +198,14 @@
       <div id="saplings-container" class="grid gap-5 md:grid-cols-2"></div>
     </section>
 
-    <!-- 5. AUDIO SONG & VIDEO SONG -->
+    <!-- 5. AUDIO SONG & FEATURED VIDEO -->
     <section aria-labelledby="heading-media" class="space-y-5">
       <div class="flex items-center gap-3">
         <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-violet-400/35 bg-violet-500/15 text-violet-300">
           <i data-lucide="music" class="h-6 w-6"></i>
         </div>
         <div>
-          <h2 id="heading-media" class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Audio Song &amp; Video Song</h2>
+          <h2 id="heading-media" class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Community Videos &amp; Music</h2>
           <p class="text-sm text-slate-300 sm:text-base">Devotional tracks, soothing melodies &amp; community videos</p>
         </div>
       </div>
@@ -451,7 +451,7 @@
       }
 
       if (!title) {
-        title = mediaType === "Audio" ? "Community Audio Track" : "Community Video Song";
+        title = mediaType === "Audio" ? "Community Audio Track" : "Community Featured Videos";
       }
 
       return { mediaType, title, url, youtubeId };
@@ -941,7 +941,7 @@
       }).join("");
     }
 
-    // 5. Audio Song & Video Song
+    // 5. Audio Song & Featured Videos
     function renderMedia() {
       const container = document.getElementById("media-container");
       const audioItems = appState.media.filter(m => m.mediaType === "Audio");
@@ -950,7 +950,7 @@
       if (!audioItems.length && !videoItems.length) {
         container.innerHTML = `
           <div class="glass-card rounded-2xl p-6 text-center text-base text-slate-300">
-            No audio or video songs added right now.
+            No audio or Featured Videos added right now.
           </div>
         `;
         return;
@@ -1015,7 +1015,7 @@
           <div class="flex items-center gap-2.5">
             <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3.5 py-1 text-sm font-bold text-cyan-200">
               <i data-lucide="video" class="h-4 w-4"></i>
-              Video Songs (${videoItems.length})
+              Featured Videos (${videoItems.length})
             </span>
           </div>
           <div class="grid gap-5 md:grid-cols-2">
@@ -1026,7 +1026,7 @@
                     <i data-lucide="play-circle" class="h-6 w-6"></i>
                   </div>
                   <div class="min-w-0 flex-1">
-                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Video Song</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Featured Videos</span>
                     <h3 class="mt-0.5 text-lg font-bold text-white sm:text-xl">${escapeHtml(item.title)}</h3>
                   </div>
                 </div>
