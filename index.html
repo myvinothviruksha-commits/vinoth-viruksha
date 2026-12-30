@@ -536,36 +536,61 @@
     // =========================================================================
     // DATA FETCHING (CSV + DAILY QUOTE FALLBACK)
     // =========================================================================
-        async function fetchDailyQuote() {
-      // Picks a consistent Kural (1 to 1330) based on today's date so it changes automatically every day
-      const dayIndex = Math.floor(Date.now() / 86400000) % 1330;
-      const kuralNum = dayIndex + 1;
+            async function fetchDailyQuote() {
+      const dayNumber = Math.floor(Date.now() / 86400000);
+      const isThirukkuralDay = dayNumber % 2 === 0;
 
-      try {
-        const res = await fetch(
-          "https://raw.githubusercontent." + "com/tk120404/thirukkural/master/thirukkural.json"
-        );
-        if (!res.ok) throw new Error("Thirukkural JSON error");
-        const data = await res.json();
-        const k = data.kural[dayIndex];
+      if (isThirukkuralDay) {
+        const dayIndex = Math.floor(dayNumber / 2) % 1330;
+        try {
+          const res = await fetch(
+            "https://raw.githubusercontent." + "com/tk120404/thirukkural/master/thirukkural.json"
+          );
+          if (!res.ok) throw new Error("Thirukkural JSON error");
+          const data = await res.json();
+          const k = data.kural[dayIndex];
 
-        if (k) {
-          return {
-            text: `திருக்குறள் #${k.Number}:\n"${k.Line1}\n${k.Line2}"\n\nதமிழ் விளக்கம்: ${k.mv}\n\nEnglish: "${k.Translation}" — ${k.explanation}`,
-            author: `திருவள்ளுவர் (Thiruvalluvar) • Kural ${k.Number} of 1330`,
-            source: "Daily Thirukkural (Tamil & English)"
-          };
+          if (k) {
+            return {
+              text: `திருக்குறள் #${k.Number}:\n"${k.Line1}\n${k.Line2}"\n\nதமிழ் விளக்கம்: ${k.mv}\n\nEnglish: "${k.Translation}" — ${k.explanation}`,
+              author: `திருவள்ளுவர் (Thiruvalluvar) • Kural ${k.Number} of 1330`,
+              source: "Daily Thirukkural (Tamil & English)"
+            };
+          }
+        } catch (err) {
+          // Fallback to Kural #1 if offline
         }
-      } catch (err) {
-        // Offline fallback Kural #1
-      }
 
-      return {
-        text: `திருக்குறள் #1:\n"அகர முதல எழுத்தெல்லாம் ஆதி\nபகவன் முதற்றே உலகு."\n\nதமிழ் விளக்கம்: எழுத்துக்கள் எல்லாம் அகரத்தை அடிப்படையாக கொண்டிருக்கின்றன. அதுபோல உலகம் கடவுளை அடிப்படையாக கொண்டிருக்கிறது.\n\nEnglish: "As the letter A is the first of all letters, so the eternal God is first in the world."`,
-        author: "திருவள்ளுவர் (Thiruvalluvar) • Kural 1",
-        source: "Offline Thirukkural"
-      };
+        return {
+          text: `திருக்குறள் #1:\n"அகர முதல எழுத்தெல்லாம் ஆதி\nபகவன் முதற்றே உலகு."\n\nதமிழ் விளக்கம்: எழுத்துக்கள் எல்லாம் அகரத்தை அடிப்படையாக கொண்டிருக்கின்றன. அதுபோல உலகம் கடவுளை அடிப்படையாக கொண்டிருக்கிறது.\n\nEnglish: "As the letter A is the first of all letters, so the eternal God is first in the world."`,
+          author: "திருவள்ளுவர் (Thiruvalluvar) • Kural 1",
+          source: "Offline Thirukkural"
+        };
+      } else {
+        try {
+          const res = await fetch("https://dummyjson." + "com/quotes/random", { cache: "no-store" });
+          if (!res.ok) throw new Error("Quote API error");
+          const data = await res.json();
+          if (data && data.quote) {
+            return {
+              text: data.quote,
+              author: data.author || "Daily Inspiration",
+              source: "Daily English Quote"
+            };
+          }
+        } catch (err) {
+          // Fallback to Chennai offline quote if offline
+        }
+
+        const picked = FALLBACK_QUOTES[dayNumber % FALLBACK_QUOTES.length];
+        return {
+          text: picked.quote,
+          author: picked.author,
+          source: "Daily English Inspiration"
+        };
+      }
     }
+
 
     // =========================================================================
     // DATA FETCHING (CSV + DAILY THIRUKKURAL)
