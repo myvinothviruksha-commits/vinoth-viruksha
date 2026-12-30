@@ -129,20 +129,24 @@
   <!-- Main Content -->
   <main class="mx-auto max-w-6xl space-y-10 px-4 py-7 sm:px-6 sm:py-10">
 
-    <!-- 1. IMPORTANT HEADLINES -->
-    <section aria-labelledby="heading-headlines" class="space-y-4">
+        <!-- 1. CHENNAI LIVE WEATHER, FESTIVALS & PANCHANGAM -->
+    <section aria-labelledby="heading-today" class="space-y-4">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-500/15 text-amber-300">
-            <i data-lucide="megaphone" class="h-6 w-6"></i>
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/35 bg-cyan-500/15 text-cyan-300">
+            <i data-lucide="cloud-sun" class="h-6 w-6"></i>
           </div>
           <div>
-            <h2 id="heading-headlines" class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Important Headlines</h2>
-            <p class="text-sm text-slate-300 sm:text-base">Global, National &amp; State Positive News</p>
+            <h2 id="heading-today" class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Chennai Today &amp; Community Highlights</h2>
+            <p class="text-sm text-slate-300 sm:text-base">Live Weather, Upcoming Tamil Festivals &amp; Daily Panchangam</p>
           </div>
         </div>
-        <span id="headlines-count" class="rounded-full border border-amber-400/30 bg-amber-500/15 px-3.5 py-1 text-sm font-bold text-amber-200">0</span>
       </div>
+
+      <!-- Live Chennai Weather Card (Auto-fetched from Open-Meteo API) -->
+      <div id="weather-container"></div>
+
+      <!-- Festival Countdown & Panchangam Cards (From Column A) -->
       <div id="headlines-container" class="grid gap-4 md:grid-cols-2"></div>
     </section>
 
@@ -706,6 +710,78 @@
       if (btn) btn.disabled = false;
       if (icon) icon.classList.remove("animate-spin");
     }
+           // =========================================================================
+    // LIVE CHENNAI WEATHER (Open-Meteo Free API)
+    // =========================================================================
+    async function loadChennaiWeather() {
+      const container = document.getElementById("weather-container");
+      if (!container) return;
+
+      try {
+        const url = "https://api.open-meteo." + "com/v1/forecast?latitude=13.0827&longitude=80.2707&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1";
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("Weather fetch failed");
+        const data = await res.json();
+        const cur = data.current;
+        const daily = data.daily;
+
+        const code = cur.weather_code;
+        let condition = "Clear & Sunny";
+        let icon = "sun";
+        if ([1, 2, 3].includes(code)) { condition = "Partly Cloudy"; icon = "cloud-sun"; }
+        else if ([45, 48].includes(code)) { condition = "Misty / Hazy"; icon = "cloud-fog"; }
+        else if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) { condition = "Rain / Showers Expected"; icon = "cloud-rain"; }
+        else if ([95, 96, 99].includes(code)) { condition = "Thunderstorm Alert"; icon = "cloud-lightning"; }
+
+        const rainChance = daily?.precipitation_probability_max?.[0] ?? 0;
+        const maxTemp = Math.round(daily?.temperature_2m_max?.[0] ?? cur.temperature_2m);
+        const minTemp = Math.round(daily?.temperature_2m_min?.[0] ?? cur.temperature_2m);
+
+        container.innerHTML = `
+          <div class="glass-card shadow-glow rounded-3xl border border-sky-400/30 bg-gradient-to-r from-sky-950/50 via-slate-900/85 to-cyan-950/40 p-5 sm:p-6">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-center gap-4">
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-sky-400/35 bg-sky-500/20 text-sky-300">
+                  <i data-lucide="${icon}" class="h-8 w-8"></i>
+                </div>
+                <div>
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-sky-200">
+                    Live Chennai Weather
+                  </span>
+                  <div class="mt-1 flex items-baseline gap-3">
+                    <span class="font-mono text-3xl font-extrabold text-white sm:text-4xl">${Math.round(cur.temperature_2m)}°C</span>
+                    <span class="text-base font-bold text-sky-200 sm:text-lg">${condition}</span>
+                  </div>
+                  <p class="mt-0.5 text-xs font-medium text-slate-300 sm:text-sm">
+                    Feels like ${Math.round(cur.apparent_temperature)}°C • High ${maxTemp}° / Low ${minTemp}°
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <div class="rounded-2xl border border-white/10 bg-slate-950/60 px-3.5 py-2.5 text-center">
+                  <div class="text-xs font-medium text-slate-400">Humidity</div>
+                  <div class="mt-0.5 font-mono text-base font-bold text-cyan-300">${cur.relative_humidity_2m}%</div>
+                </div>
+                <div class="rounded-2xl border border-white/10 bg-slate-950/60 px-3.5 py-2.5 text-center">
+                  <div class="text-xs font-medium text-slate-400">Rain Chance</div>
+                  <div class="mt-0.5 font-mono text-base font-bold text-amber-300">${rainChance}%</div>
+                </div>
+                <div class="rounded-2xl border border-white/10 bg-slate-950/60 px-3.5 py-2.5 text-center">
+                  <div class="text-xs font-medium text-slate-400">Wind</div>
+                  <div class="mt-0.5 font-mono text-base font-bold text-emerald-300">${Math.round(cur.wind_speed_10m)} km/h</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        container.innerHTML = "";
+      }
+    }
+
+
 
     // =========================================================================
     // RENDERING SECTIONS IN EXACT TOP-TO-BOTTOM ORDER
@@ -725,10 +801,10 @@
     // 1. Important Headlines
     function renderHeadlines() {
       const container = document.getElementById("headlines-container");
-      const countEl = document.getElementById("headlines-count");
+      
       const items = appState.headlines;
 
-      if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? "Updates " : "Updates"}`;
+      
 
       if (!items.length) {
         container.innerHTML = `
@@ -749,7 +825,7 @@
               <div class="flex items-center gap-2">
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-200">
                   <span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping"></span>
-                  ${idx === 0 ? "GLOBAL" : idx === 1 ? "NATIONAL" : idx === 2 ? "STATE" : `UPDATE #${idx + 1}`}
+                  ${idx === 0 ? "FESTIVAL & HOLIDAY" : idx === 1 ? "TAMIL PANCHANGAM" : `HIGHLIGHT #${idx + 1}`}
                 </span>
               </div>
               <p class="text-lg font-semibold leading-relaxed text-slate-50 sm:text-xl">${escapeHtml(headline)}</p>
@@ -1103,6 +1179,7 @@
 
     // Boot application
     document.addEventListener("DOMContentLoaded", () => {
+      loadChennaiWeather();
       loadCommunityData(false);
     });
   </script>
