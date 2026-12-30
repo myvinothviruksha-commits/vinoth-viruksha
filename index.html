@@ -695,7 +695,7 @@
       const countEl = document.getElementById("headlines-count");
       const items = appState.headlines;
 
-      if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? "Notice" : "Notices"}`;
+      if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? "Updates " : "Updates"}`;
 
       if (!items.length) {
         container.innerHTML = `
@@ -716,7 +716,7 @@
               <div class="flex items-center gap-2">
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-200">
                   <span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping"></span>
-                  Global #${idx + 1}
+                  ${idx === 0 ? "GLOBAL" : idx === 1 ? "NATIONAL" : idx === 2 ? "STATE" : `UPDATE #${idx + 1}`}
                 </span>
               </div>
               <p class="text-lg font-semibold leading-relaxed text-slate-50 sm:text-xl">${escapeHtml(headline)}</p>
