@@ -811,30 +811,41 @@
     }
 
     // 2. Daily Good Morning Message
-    function renderMorningMessage() {
+            function renderMorningMessage() {
       const container = document.getElementById("morning-container");
-      const msg = appState.morningMessage;
+      if (!container) return;
+
+      // Uses Cell B2 override if typed in Google Sheet; otherwise embeds your daily Netlify Kural (Day 1 to 30)
+      const dayOfMonth = Math.min(new Date().getDate(), 30);
+      const kuralUrl = `https://mellow-starship-ac1e99.netlify.` + `app/kural/${dayOfMonth}/`;
+
+      if (appState.morningMessage && appState.morningMessage.source === "Community Sheet (B2)") {
+        container.innerHTML = `
+          <div class="glass-card amberGlow rounded-3xl border border-yellow-400/30 p-6 sm:p-8">
+            <blockquote class="whitespace-pre-line text-xl font-bold leading-relaxed text-white sm:text-2xl">
+              ${escapeHtml(appState.morningMessage.text)}
+            </blockquote>
+            <p class="mt-3 text-sm font-semibold text-yellow-300">— ${escapeHtml(appState.morningMessage.author)}</p>
+          </div>
+        `;
+        return;
+      }
 
       container.innerHTML = `
-        <div class="glass-card shadow-glow relative overflow-hidden rounded-3xl border border-cyan-400/25 p-6 sm:p-8">
-          <div class="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-gradient-to-br from-amber-400/20 to-cyan-400/10 blur-2xl"></div>
-          <div class="relative flex flex-col gap-5 sm:flex-row sm:items-start">
-            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 text-slate-950 shadow-lg shadow-amber-500/25">
-              <i data-lucide="sun" class="h-8 w-8 stroke-[2.2]"></i>
-            </div>
-            <div class="flex-1 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-500/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-yellow-200">
-                  <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
-                  Good Morning, Vinoth Viruksha!
-                </span>
-                <span class="text-xs font-semibold text-cyan-300/90">${escapeHtml(msg.source)}</span>
-              </div>
-              <blockquote class="whitespace-pre-line text-xl font-bold leading-relaxed text-white sm:text-2xl">
-                “${escapeHtml(msg.text)}”
-              </blockquote>
-              <p class="text-base font-medium text-cyan-200">— ${escapeHtml(msg.author)}</p>
-            </div>
+        <div class="glass-card overflow-hidden rounded-3xl border border-yellow-400/30">
+          <iframe
+            src="${kuralUrl}"
+            width="100%"
+            height="460"
+            style="border: 0;"
+            loading="lazy"
+            title="VV Residents Daily Thirukkural"
+          ></iframe>
+          <div class="flex items-center justify-between border-t border-white/10 bg-slate-950/60 px-5 py-3 text-xs text-slate-300 sm:text-sm">
+            <span>VV Residents • Kural #${dayOfMonth} of 30</span>
+            <a href="${kuralUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-300 hover:text-amber-200">
+              Open Full Page ↗
+            </a>
           </div>
         </div>
       `;
