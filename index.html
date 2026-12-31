@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="format-detection" content="telephone=no" />
   <title>Vinoth Viruksha | Chennai Community Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -896,6 +897,22 @@
       if (window.lucide) lucide.createIcons();
     }
 
+        function copyPhoneNumber(phone, btn) {
+      if (!phone) return;
+      navigator.clipboard.writeText(phone).then(() => {
+        const label = btn.querySelector("span");
+        if (label) {
+          const original = label.textContent;
+          label.textContent = "Copied!";
+          btn.classList.add("ring-2", "ring-white");
+          setTimeout(() => {
+            label.textContent = original;
+            btn.classList.remove("ring-2", "ring-white");
+          }, 1800);
+        }
+      });
+    }
+
     function renderContacts() {
       const container = document.getElementById("contacts-container");
       const filtered = appState.selectedCategory === "All"
@@ -913,7 +930,7 @@
 
       container.innerHTML = filtered.map(contact => {
         const style = getCategoryStyle(contact.category);
-        const telNumber = cleanTelHref(contact.phone);
+        const rawPhone = (contact.phone || "").trim();
 
         return `
           <article class="glass-card flex flex-col justify-between gap-4 rounded-2xl p-5 transition ${style.border}">
@@ -930,16 +947,16 @@
 
               <div>
                 <h3 class="text-lg font-bold leading-snug text-white sm:text-xl">${escapeHtml(contact.name)}</h3>
-                <p class="mt-1 font-mono text-lg font-bold text-cyan-300 sm:text-xl">${escapeHtml(contact.phone || "Number unavailable")}</p>
+                <p class="mt-1 font-mono text-lg font-bold text-cyan-300 sm:text-xl">${escapeHtml(rawPhone || "Number unavailable")}</p>
               </div>
             </div>
 
             ${
-              telNumber
-                ? `<a href="tel:${escapeHtml(telNumber)}" class="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-3 text-lg font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:from-emerald-300 hover:to-teal-300 active:scale-[0.98]">
-                    <i data-lucide="phone-call" class="h-5 w-5 stroke-[2.5]"></i>
-                    <span>Call Now</span>
-                  </a>`
+              rawPhone
+                ? `<button type="button" onclick="copyPhoneNumber('${escapeHtml(rawPhone).replace(/'/g, "\\'")}', this)" class="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 px-4 py-3 text-lg font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:from-cyan-300 hover:to-sky-300 active:scale-[0.98]">
+                    <i data-lucide="copy" class="h-5 w-5 stroke-[2.5]"></i>
+                    <span>Copy Number</span>
+                  </button>`
                 : `<div class="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-semibold text-slate-400">
                     Phone Number Pending
                   </div>`
